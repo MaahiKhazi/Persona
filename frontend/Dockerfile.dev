@@ -1,0 +1,24 @@
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Install dependencies with cache mount for faster rebuilds
+COPY package.json ./
+# Use npm ci if package-lock.json exists, otherwise npm install
+# Cache npm packages for faster rebuilds
+RUN --mount=type=cache,target=/root/.npm \
+    if [ -f package-lock.json ]; then \
+        npm ci; \
+    else \
+        npm install; \
+    fi
+
+# Copy application code
+COPY . .
+
+# Expose port
+EXPOSE 3000
+
+# Run development server
+CMD ["npm", "run", "dev"]
+

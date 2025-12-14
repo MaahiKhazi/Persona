@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker logs:*)",
+      "Bash(docker-compose restart:*)",
+      "Bash(docker-compose logs:*)",
+      "Bash(timeout:*)",
+      "Bash(curl:*)",
+      "Bash(ping:*)",
+      "Bash(python -m uvicorn:*)",
+      "Bash(pip install:*)",
+      "Bash(docker restart:*)",
+      "Bash(powershell -Command \"(Get-Item ''c:\\Users\\saiaj\\Desktop\\qdrant hackathon\\backend\\app\\core\\gemini_client.py'').LastWriteTime = Get-Date\")",
+      "Bash(tree:*)",
+      "Bash(docker-compose up:*)",
+      "Bash(npm run build:*)",
+      "Bash(npx tsc --noEmit)"
+    ]
+  }
+}

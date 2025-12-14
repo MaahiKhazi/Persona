@@ -1,0 +1,61 @@
+region,state,city,product_category,product_name,units_sold,revenue,avg_order_value
+North,Delhi,New Delhi,Electronics,Smartphones,15000,75000000,5000
+North,Delhi,New Delhi,Electronics,Laptops,8000,64000000,8000
+North,Delhi,New Delhi,Fashion,Winter Jackets,12000,36000000,3000
+North,Delhi,New Delhi,Fashion,Ethnic Wear,9000,27000000,3000
+North,Delhi,New Delhi,Home & Living,Air Coolers,8000,24000000,3000
+North,Uttar Pradesh,Lucknow,Electronics,Smartphones,10000,45000000,4500
+North,Uttar Pradesh,Lucknow,Fashion,Ethnic Wear,15000,37500000,2500
+North,Uttar Pradesh,Noida,Electronics,Laptops,6000,48000000,8000
+North,Punjab,Chandigarh,Fashion,Winter Jackets,8000,28000000,3500
+North,Punjab,Ludhiana,Fashion,Sportswear,7000,17500000,2500
+North,Haryana,Gurugram,Electronics,Smartphones,9000,49500000,5500
+North,Rajasthan,Jaipur,Fashion,Ethnic Wear,11000,33000000,3000
+North,Rajasthan,Jaipur,Home & Living,Handicrafts,6000,18000000,3000
+South,Karnataka,Bangalore,Electronics,Laptops,18000,162000000,9000
+South,Karnataka,Bangalore,Electronics,Smartphones,20000,110000000,5500
+South,Karnataka,Bangalore,Fashion,Casual Wear,12000,30000000,2500
+South,Karnataka,Mysore,Home & Living,Furniture,5000,25000000,5000
+South,Tamil Nadu,Chennai,Electronics,Smartphones,16000,80000000,5000
+South,Tamil Nadu,Chennai,Electronics,Home Appliances,10000,50000000,5000
+South,Tamil Nadu,Chennai,Fashion,Silk Sarees,8000,56000000,7000
+South,Tamil Nadu,Coimbatore,Electronics,Laptops,7000,56000000,8000
+South,Kerala,Kochi,Electronics,Smartphones,9000,49500000,5500
+South,Kerala,Kochi,Beauty,Ayurvedic Products,12000,24000000,2000
+South,Kerala,Trivandrum,Fashion,Casual Wear,6000,15000000,2500
+South,Telangana,Hyderabad,Electronics,Smartphones,14000,77000000,5500
+South,Telangana,Hyderabad,Electronics,Laptops,9000,72000000,8000
+South,Andhra Pradesh,Vijayawada,Electronics,Home Appliances,7000,35000000,5000
+East,West Bengal,Kolkata,Fashion,Handloom Sarees,10000,40000000,4000
+East,West Bengal,Kolkata,Food & Beverages,Sweets,30000,9000000,300
+East,West Bengal,Kolkata,Electronics,Smartphones,8000,40000000,5000
+East,West Bengal,Howrah,Home & Living,Home Decor,6000,18000000,3000
+East,Odisha,Bhubaneswar,Fashion,Handloom Products,7000,21000000,3000
+East,Odisha,Cuttack,Electronics,Smartphones,5000,22500000,4500
+East,Bihar,Patna,Electronics,Feature Phones,12000,12000000,1000
+East,Bihar,Patna,Fashion,Ethnic Wear,8000,20000000,2500
+East,Jharkhand,Ranchi,Electronics,Smartphones,6000,27000000,4500
+East,Jharkhand,Jamshedpur,Electronics,Home Appliances,4000,20000000,5000
+East,Assam,Guwahati,Fashion,Traditional Wear,5000,12500000,2500
+East,Assam,Guwahati,Food & Beverages,Tea Products,20000,10000000,500
+West,Maharashtra,Mumbai,Electronics,Smartphones,25000,150000000,6000
+West,Maharashtra,Mumbai,Electronics,Laptops,15000,135000000,9000
+West,Maharashtra,Mumbai,Fashion,Designer Wear,8000,80000000,10000
+West,Maharashtra,Mumbai,Beauty,Premium Cosmetics,12000,60000000,5000
+West,Maharashtra,Pune,Electronics,Smartphones,12000,66000000,5500
+West,Maharashtra,Pune,Electronics,Laptops,8000,64000000,8000
+West,Maharashtra,Nagpur,Fashion,Ethnic Wear,6000,18000000,3000
+West,Gujarat,Ahmedabad,Electronics,Smartphones,10000,55000000,5500
+West,Gujarat,Ahmedabad,Fashion,Traditional Wear,9000,31500000,3500
+West,Gujarat,Surat,Fashion,Textiles,20000,60000000,3000
+West,Gujarat,Rajkot,Electronics,Home Appliances,5000,25000000,5000
+West,Goa,Panaji,Fashion,Beachwear,4000,12000000,3000
+West,Goa,Panaji,Food & Beverages,Beverages,8000,8000000,1000
+West,Madhya Pradesh,Indore,Electronics,Smartphones,7000,35000000,5000
+West,Madhya Pradesh,Bhopal,Fashion,Ethnic Wear,5000,15000000,3000
+Central,Madhya Pradesh,Indore,Electronics,Smartphones,8000,40000000,5000
+Central,Madhya Pradesh,Bhopal,Electronics,Home Appliances,5000,25000000,5000
+Central,Madhya Pradesh,Jabalpur,Fashion,Ethnic Wear,6000,15000000,2500
+Central,Chhattisgarh,Raipur,Electronics,Smartphones,4000,18000000,4500
+Central,Chhattisgarh,Raipur,Fashion,Ethnic Wear,5000,12500000,2500
+Central,Chhattisgarh,Bilaspur,Home & Living,Furniture,3000,15000000,5000
