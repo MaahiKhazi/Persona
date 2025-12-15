@@ -129,7 +129,17 @@ class PersonaService:
                 "timestamp": interaction.timestamp.isoformat(),
                 "channel": interaction_data.channel,
                 "sentiment": interaction_data.sentiment,
-                "content_id": interaction_data.content_id
+                "content_id": interaction_data.content_id,
+                # Demographic fields
+                "region": interaction_data.region or "Unknown",
+                "state": interaction_data.state or "Unknown",
+                "city": interaction_data.city or "Unknown",
+                "age_group": interaction_data.age_group or "Unknown",
+                "gender": interaction_data.gender or "Unknown",
+                "device_type": interaction_data.device_type or "Unknown",
+                "purchase_tier": interaction_data.purchase_tier or "New",
+                "time_of_day": interaction_data.time_of_day or "Unknown",
+                "day_of_week": interaction_data.day_of_week or "Unknown",
             }
         )
         

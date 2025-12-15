@@ -7,7 +7,8 @@ from typing import List
 from app.core.database import get_db
 from app.schemas.persona import (
     PersonaCreate, PersonaUpdate, PersonaResponse,
-    InteractionCreate, InteractionResponse, PersonaInsight
+    InteractionCreate, InteractionResponse, PersonaInsight,
+    PersonaDemographicInsight
 )
 from app.services.persona_service import PersonaService
 
@@ -97,6 +98,29 @@ async def get_persona_insights(
     """Get insights for a persona"""
     insights = await PersonaService.get_persona_insights(db, persona_id)
     return insights
+
+
+@router.get("/{persona_id}/demographic-insights")
+async def get_persona_demographic_insights(
+    persona_id: int,
+    db: Session = Depends(get_db)
+):
+    """Get demographic and regional insights for a persona"""
+    from app.services.persona_demographic_insights import PersonaDemographicInsights
+
+    try:
+        # Verify persona exists
+        persona = await PersonaService.get_persona(db, persona_id)
+        if not persona:
+            raise HTTPException(status_code=404, detail="Persona not found")
+
+        # Get demographic insights
+        insights = await PersonaDemographicInsights.get_persona_regional_insights(persona_id)
+        return insights
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to generate insights: {str(e)}")
 
 
 @router.delete("/{persona_id}")

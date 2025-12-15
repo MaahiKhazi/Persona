@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from 'react-query'
 import { api, CreatePersonaRequest } from '@/lib/api'
-import { Persona } from '@/types'
+import { Persona, PersonaDemographicInsight } from '@/types'
 import Tooltip from './Tooltip'
 import EmptyState from './EmptyState'
+import { trackInteraction } from '@/lib/interactionTracker'
 
 type PersonaView = 'list' | 'detail'
 
@@ -661,6 +662,22 @@ function ContentGenerationPanel({ persona }: { persona: Persona }) {
   const [newComment, setNewComment] = useState('')
   const [regenerateImageOnComment, setRegenerateImageOnComment] = useState(true)
 
+  // Demographic insights for regional optimization
+  const [demographicInsights, setDemographicInsights] = useState<PersonaDemographicInsight | null>(null)
+
+  // Fetch demographic insights on mount
+  useEffect(() => {
+    async function fetchDemographicInsights() {
+      try {
+        const insights = await api.getPersonaDemographicInsights(persona.id)
+        setDemographicInsights(insights)
+      } catch (error) {
+        console.error('Failed to fetch demographic insights:', error)
+      }
+    }
+    fetchDemographicInsights()
+  }, [persona.id])
+
   // Handle product image upload
   const handleProductImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files
@@ -696,7 +713,7 @@ function ContentGenerationPanel({ persona }: { persona: Persona }) {
       product_images: productImages.map(img => img.base64)
     }),
     {
-      onSuccess: (data) => {
+      onSuccess: async (data) => {
         setGeneratedContent({
           text_content: data.text_content,
           image_url: data.image_url,
@@ -707,6 +724,30 @@ function ContentGenerationPanel({ persona }: { persona: Persona }) {
         setIsFinalized(false)
         setComments([]) // Clear comments for fresh content
         setNewComment('')
+
+        // Track content view interaction with sample demographic data
+        const sampleRegions = ['North', 'South', 'East', 'West', 'Central']
+        const sampleAgeGroups = ['18-24', '25-34', '35-44', '45+']
+        const sampleGenders = ['Male', 'Female', 'Other']
+        const sampleStates = ['Maharashtra', 'Karnataka', 'Tamil Nadu', 'Delhi', 'Gujarat']
+        const sampleCities = ['Mumbai', 'Bangalore', 'Chennai', 'Delhi', 'Ahmedabad']
+
+        await trackInteraction(
+          persona.id,
+          'view',
+          data.content_id,
+          {
+            content_topic: topic || 'general',
+            sentiment: 'neutral',
+            // Add sample demographic data (randomly selected for demo purposes)
+            region: sampleRegions[Math.floor(Math.random() * sampleRegions.length)],
+            age_group: sampleAgeGroups[Math.floor(Math.random() * sampleAgeGroups.length)],
+            gender: sampleGenders[Math.floor(Math.random() * sampleGenders.length)],
+            state: sampleStates[Math.floor(Math.random() * sampleStates.length)],
+            city: sampleCities[Math.floor(Math.random() * sampleCities.length)],
+            purchase_tier: 'New'
+          }
+        )
       }
     }
   )
@@ -769,10 +810,34 @@ function ContentGenerationPanel({ persona }: { persona: Persona }) {
     setIsEditing(false)
   }
 
-  const handleFinalize = () => {
+  const handleFinalize = async () => {
     setIsFinalized(true)
     // Copy to clipboard
     navigator.clipboard.writeText(generatedContent?.text_content || editedContent)
+
+    // Track positive interaction (user finalized content) with sample demographic data
+    const sampleRegions = ['North', 'South', 'East', 'West', 'Central']
+    const sampleAgeGroups = ['18-24', '25-34', '35-44', '45+']
+    const sampleGenders = ['Male', 'Female', 'Other']
+    const sampleStates = ['Maharashtra', 'Karnataka', 'Tamil Nadu', 'Delhi', 'Gujarat']
+    const sampleCities = ['Mumbai', 'Bangalore', 'Chennai', 'Delhi', 'Ahmedabad']
+
+    await trackInteraction(
+      persona.id,
+      'finalize',
+      undefined,
+      {
+        content_topic: topic || 'general',
+        sentiment: 'positive',
+        // Add sample demographic data (randomly selected for demo purposes)
+        region: sampleRegions[Math.floor(Math.random() * sampleRegions.length)],
+        age_group: sampleAgeGroups[Math.floor(Math.random() * sampleAgeGroups.length)],
+        gender: sampleGenders[Math.floor(Math.random() * sampleGenders.length)],
+        state: sampleStates[Math.floor(Math.random() * sampleStates.length)],
+        city: sampleCities[Math.floor(Math.random() * sampleCities.length)],
+        purchase_tier: 'Returning'
+      }
+    )
   }
 
   return (
@@ -1015,6 +1080,55 @@ function ContentGenerationPanel({ persona }: { persona: Persona }) {
                 <div>
                   <p className="text-google-green font-medium">Content Finalized & Copied!</p>
                   <p className="text-sm text-google-green/70">Ready to paste and use</p>
+                </div>
+              </div>
+            )}
+
+            {/* Regional Optimization Banner */}
+            {demographicInsights && demographicInsights.top_region && demographicInsights.total_interactions > 5 && (
+              <div className="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/20">
+                <div className="flex items-start space-x-3">
+                  <div className="flex-shrink-0">
+                    <svg className="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                    </svg>
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="text-sm font-semibold text-cyan-400">✨ Regionally Optimized Content</h4>
+                      <span className="text-xs px-2 py-1 bg-cyan-500/20 text-cyan-300 rounded-full">
+                        Auto-Enhanced
+                      </span>
+                    </div>
+                    <p className="text-sm text-dark-textMuted mb-3">
+                      This content has been automatically tailored for <span className="text-cyan-400 font-medium">{demographicInsights.top_region} India</span> based on
+                      {' '}<span className="text-cyan-400 font-medium">{demographicInsights.total_interactions}</span> interactions
+                      {demographicInsights.top_age_group && ` from ${demographicInsights.top_age_group} age group`}
+                      {demographicInsights.top_device && `, optimized for ${demographicInsights.top_device} devices`}.
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {demographicInsights.top_region && (
+                        <span className="text-xs px-3 py-1.5 bg-cyan-500/10 text-cyan-300 rounded-full">
+                          📍 {demographicInsights.top_region} Region
+                        </span>
+                      )}
+                      {demographicInsights.top_age_group && (
+                        <span className="text-xs px-3 py-1.5 bg-cyan-500/10 text-cyan-300 rounded-full">
+                          👥 {demographicInsights.top_age_group}
+                        </span>
+                      )}
+                      {demographicInsights.top_device && (
+                        <span className="text-xs px-3 py-1.5 bg-cyan-500/10 text-cyan-300 rounded-full">
+                          📱 {demographicInsights.top_device}
+                        </span>
+                      )}
+                      {demographicInsights.top_time && (
+                        <span className="text-xs px-3 py-1.5 bg-cyan-500/10 text-cyan-300 rounded-full">
+                          ⏰ Peak {demographicInsights.top_time}
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
@@ -1281,13 +1395,21 @@ function ContentGenerationPanel({ persona }: { persona: Persona }) {
 
 // Insights Panel
 function InsightsPanel({ persona }: { persona: Persona }) {
+  const [activeTab, setActiveTab] = useState<'preferences' | 'demographics'>('preferences')
+
   const { data: insights, isLoading } = useQuery(
     ['persona-insights', persona.id],
     () => api.getPersonaInsights(persona.id),
     { retry: 1 }
   )
 
-  if (isLoading) {
+  const { data: demographicInsights, isLoading: isDemoLoading } = useQuery(
+    ['persona-demographic-insights', persona.id],
+    () => api.getPersonaDemographicInsights(persona.id),
+    { retry: 1 }
+  )
+
+  if (isLoading || isDemoLoading) {
     return (
       <div className="card min-h-[400px] flex items-center justify-center">
         <div className="flex flex-col items-center space-y-3">
@@ -1311,107 +1433,328 @@ function InsightsPanel({ persona }: { persona: Persona }) {
 
   return (
     <div className="card">
-      <div className="flex items-center space-x-3 mb-8">
-        <div className="h-10 w-10 rounded-lg bg-google-green/10 flex items-center justify-center">
-          <svg className="w-5 h-5 text-google-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
+      <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center space-x-3">
+          <div className="h-10 w-10 rounded-lg bg-google-green/10 flex items-center justify-center">
+            <svg className="w-5 h-5 text-google-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <div>
+            <h3 className="font-semibold text-dark-text">Persona Insights</h3>
+            <p className="text-sm text-dark-textMuted">AI-generated analysis for {persona.external_user_id}</p>
+          </div>
         </div>
-        <div>
-          <h3 className="font-semibold text-dark-text">Persona Insights</h3>
-          <p className="text-sm text-dark-textMuted">AI-generated analysis for {persona.external_user_id}</p>
+
+        {/* Tab Switcher */}
+        <div className="flex space-x-2 p-1 bg-dark-surfaceHover rounded-lg">
+          <button
+            onClick={() => setActiveTab('preferences')}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              activeTab === 'preferences'
+                ? 'bg-google-blue text-white shadow-lg'
+                : 'text-dark-textMuted hover:text-dark-text'
+            }`}
+          >
+            Preferences
+          </button>
+          <button
+            onClick={() => setActiveTab('demographics')}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              activeTab === 'demographics'
+                ? 'bg-cyan-500 text-white shadow-lg'
+                : 'text-dark-textMuted hover:text-dark-text'
+            }`}
+          >
+            Demographics
+          </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Preferences */}
-        <div className="space-y-6">
-          {insights.likes.length > 0 && (
-            <div>
-              <h4 className="flex items-center space-x-2 text-sm font-medium text-dark-text mb-3">
-                <span className="text-emerald-400">+</span>
-                <span>Likes</span>
-              </h4>
-              <div className="flex flex-wrap gap-2">
-                {insights.likes.map((like: string, idx: number) => (
-                  <span key={idx} className="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-sm">
-                    {like}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
+      {activeTab === 'preferences' ? (
+        <>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Preferences */}
+            <div className="space-y-6">
+              {insights.likes.length > 0 && (
+                <div>
+                  <h4 className="flex items-center space-x-2 text-sm font-medium text-dark-text mb-3">
+                    <span className="text-emerald-400">+</span>
+                    <span>Likes</span>
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {insights.likes.map((like: string, idx: number) => (
+                      <span key={idx} className="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-sm">
+                        {like}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-          {insights.dislikes.length > 0 && (
-            <div>
-              <h4 className="flex items-center space-x-2 text-sm font-medium text-dark-text mb-3">
-                <span className="text-red-400">-</span>
-                <span>Dislikes</span>
-              </h4>
-              <div className="flex flex-wrap gap-2">
-                {insights.dislikes.map((dislike: string, idx: number) => (
-                  <span key={idx} className="px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20 text-sm">
-                    {dislike}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
+              {insights.dislikes.length > 0 && (
+                <div>
+                  <h4 className="flex items-center space-x-2 text-sm font-medium text-dark-text mb-3">
+                    <span className="text-red-400">-</span>
+                    <span>Dislikes</span>
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {insights.dislikes.map((dislike: string, idx: number) => (
+                      <span key={idx} className="px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20 text-sm">
+                        {dislike}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-          {insights.preferred_channels.length > 0 && (
-            <div>
-              <h4 className="flex items-center space-x-2 text-sm font-medium text-dark-text mb-3">
-                <span className="text-cyan-400">#</span>
-                <span>Preferred Channels</span>
-              </h4>
-              <div className="flex flex-wrap gap-2">
-                {insights.preferred_channels.map((channel: string, idx: number) => (
-                  <span key={idx} className="px-3 py-1.5 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 text-sm">
-                    {channel}
-                  </span>
-                ))}
-              </div>
+              {insights.preferred_channels.length > 0 && (
+                <div>
+                  <h4 className="flex items-center space-x-2 text-sm font-medium text-dark-text mb-3">
+                    <span className="text-cyan-400">#</span>
+                    <span>Preferred Channels</span>
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {insights.preferred_channels.map((channel: string, idx: number) => (
+                      <span key={idx} className="px-3 py-1.5 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 text-sm">
+                        {channel}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-        </div>
 
-        {/* Stats & Recommendations */}
-        <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl bg-dark-surfaceHover">
-              <p className="text-dark-textMuted text-xs uppercase tracking-wide mb-1">Tone</p>
-              <p className="text-dark-text font-semibold">{insights.preferred_tone || 'Professional'}</p>
-            </div>
-            <div className="p-4 rounded-xl bg-dark-surfaceHover">
-              <p className="text-dark-textMuted text-xs uppercase tracking-wide mb-1">Format</p>
-              <p className="text-dark-text font-semibold">{insights.preferred_format || 'Standard'}</p>
+            {/* Stats & Recommendations */}
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-dark-surfaceHover">
+                  <p className="text-dark-textMuted text-xs uppercase tracking-wide mb-1">Tone</p>
+                  <p className="text-dark-text font-semibold">{insights.preferred_tone || 'Professional'}</p>
+                </div>
+                <div className="p-4 rounded-xl bg-dark-surfaceHover">
+                  <p className="text-dark-textMuted text-xs uppercase tracking-wide mb-1">Format</p>
+                  <p className="text-dark-text font-semibold">{insights.preferred_format || 'Standard'}</p>
+                </div>
+              </div>
+
+              {insights.recommendations.length > 0 && (
+                <div className="p-4 rounded-xl bg-gradient-to-br from-google-blue/5 to-cyan-500/5 border border-google-blue/10">
+                  <h4 className="flex items-center space-x-2 text-sm font-medium text-dark-text mb-3">
+                    <span className="text-yellow-400">*</span>
+                    <span>AI Recommendations</span>
+                  </h4>
+                  <ul className="space-y-2">
+                    {insights.recommendations.map((rec: string, idx: number) => (
+                      <li key={idx} className="flex items-start space-x-2 text-sm text-dark-textMuted">
+                        <span className="text-google-blue mt-0.5">-</span>
+                        <span>{rec}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </div>
 
-          {insights.recommendations.length > 0 && (
-            <div className="p-4 rounded-xl bg-gradient-to-br from-google-blue/5 to-cyan-500/5 border border-google-blue/10">
-              <h4 className="flex items-center space-x-2 text-sm font-medium text-dark-text mb-3">
-                <span className="text-yellow-400">*</span>
-                <span>AI Recommendations</span>
-              </h4>
-              <ul className="space-y-2">
-                {insights.recommendations.map((rec: string, idx: number) => (
-                  <li key={idx} className="flex items-start space-x-2 text-sm text-dark-textMuted">
-                    <span className="text-google-blue mt-0.5">-</span>
-                    <span>{rec}</span>
-                  </li>
-                ))}
-              </ul>
+          {insights.likes.length === 0 && insights.dislikes.length === 0 && (
+            <div className="text-center py-12 text-dark-textMuted">
+              <p className="text-lg mb-2">No insights yet</p>
+              <p className="text-sm">Add interactions to build this persona's profile.</p>
             </div>
           )}
-        </div>
-      </div>
+        </>
+      ) : (
+        <>
+          {/* Demographics Tab Content */}
+          {demographicInsights && demographicInsights.total_interactions > 0 ? (
+            <div className="space-y-6">
+              {/* Summary Stats */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="p-4 rounded-xl bg-gradient-to-br from-google-blue/10 to-google-blue/5 border border-google-blue/20">
+                  <p className="text-dark-textMuted text-xs uppercase tracking-wide mb-1">Total Interactions</p>
+                  <p className="text-2xl font-bold text-google-blue">{demographicInsights.total_interactions}</p>
+                </div>
+                {demographicInsights.top_region && (
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-purple-500/10 to-purple-500/5 border border-purple-500/20">
+                    <p className="text-dark-textMuted text-xs uppercase tracking-wide mb-1">Top Region</p>
+                    <p className="text-lg font-semibold text-purple-400">{demographicInsights.top_region}</p>
+                  </div>
+                )}
+                {demographicInsights.top_age_group && (
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border border-cyan-500/20">
+                    <p className="text-dark-textMuted text-xs uppercase tracking-wide mb-1">Top Age Group</p>
+                    <p className="text-lg font-semibold text-cyan-400">{demographicInsights.top_age_group}</p>
+                  </div>
+                )}
+                {demographicInsights.top_device && (
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-orange-500/10 to-orange-500/5 border border-orange-500/20">
+                    <p className="text-dark-textMuted text-xs uppercase tracking-wide mb-1">Top Device</p>
+                    <p className="text-lg font-semibold text-orange-400">{demographicInsights.top_device}</p>
+                  </div>
+                )}
+              </div>
 
-      {insights.likes.length === 0 && insights.dislikes.length === 0 && (
-        <div className="text-center py-12 text-dark-textMuted">
-          <p className="text-lg mb-2">No insights yet</p>
-          <p className="text-sm">Add interactions to build this persona's profile.</p>
-        </div>
+              {/* Regional Breakdown */}
+              {Object.keys(demographicInsights.regional_breakdown || {}).length > 0 && (
+                <div>
+                  <h4 className="text-sm font-medium text-dark-text mb-4 flex items-center space-x-2">
+                    <svg className="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                    </svg>
+                    <span>Regional Distribution</span>
+                  </h4>
+                  <div className="space-y-3">
+                    {Object.entries(demographicInsights.regional_breakdown).map(([region, data]: [string, any]) => {
+                      const percentage = ((data.count / demographicInsights.total_interactions) * 100).toFixed(1)
+                      return (
+                        <div key={region} className="p-4 rounded-xl bg-dark-surfaceHover border border-dark-border hover:border-purple-500/30 transition-colors">
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="font-medium text-dark-text">{region}</span>
+                            <div className="flex items-center space-x-3">
+                              <span className="text-sm text-emerald-400">{data.positive} positive</span>
+                              <span className="text-sm text-red-400">{data.negative} negative</span>
+                              <span className="text-lg font-bold text-purple-400">{data.count}</span>
+                            </div>
+                          </div>
+                          <div className="w-full bg-dark-surface rounded-full h-2">
+                            <div
+                              className="bg-gradient-to-r from-purple-500 to-purple-400 h-2 rounded-full transition-all"
+                              style={{ width: `${percentage}%` }}
+                            />
+                          </div>
+                          <p className="text-xs text-dark-textMuted mt-1">{percentage}% of total interactions</p>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Age & Gender Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Age Groups */}
+                {Object.keys(demographicInsights.age_breakdown || {}).length > 0 && (
+                  <div>
+                    <h4 className="text-sm font-medium text-dark-text mb-4 flex items-center space-x-2">
+                      <svg className="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                      </svg>
+                      <span>Age Groups</span>
+                    </h4>
+                    <div className="grid grid-cols-2 gap-3">
+                      {Object.entries(demographicInsights.age_breakdown).map(([age, count]: [string, any]) => (
+                        <div key={age} className="p-4 rounded-xl bg-dark-surfaceHover border border-cyan-500/20 text-center hover:border-cyan-500/50 transition-colors">
+                          <div className="text-3xl font-bold text-cyan-400 mb-1">{count}</div>
+                          <div className="text-xs text-dark-textMuted uppercase tracking-wide">{age}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Gender Breakdown */}
+                {Object.keys(demographicInsights.gender_breakdown || {}).length > 0 && (
+                  <div>
+                    <h4 className="text-sm font-medium text-dark-text mb-4 flex items-center space-x-2">
+                      <svg className="w-5 h-5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      </svg>
+                      <span>Gender Distribution</span>
+                    </h4>
+                    <div className="grid grid-cols-2 gap-3">
+                      {Object.entries(demographicInsights.gender_breakdown).map(([gender, count]: [string, any]) => (
+                        <div key={gender} className="p-4 rounded-xl bg-dark-surfaceHover border border-pink-500/20 text-center hover:border-pink-500/50 transition-colors">
+                          <div className="text-3xl font-bold text-pink-400 mb-1">{count}</div>
+                          <div className="text-xs text-dark-textMuted uppercase tracking-wide">{gender}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Device & Time Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Device Types */}
+                {Object.keys(demographicInsights.device_breakdown || {}).length > 0 && (
+                  <div>
+                    <h4 className="text-sm font-medium text-dark-text mb-4 flex items-center space-x-2">
+                      <svg className="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                      </svg>
+                      <span>Device Types</span>
+                    </h4>
+                    <div className="space-y-2">
+                      {Object.entries(demographicInsights.device_breakdown).map(([device, count]: [string, any]) => {
+                        const percentage = ((count / demographicInsights.total_interactions) * 100).toFixed(1)
+                        return (
+                          <div key={device} className="p-3 rounded-lg bg-dark-surfaceHover border border-orange-500/20 flex items-center justify-between hover:border-orange-500/50 transition-colors">
+                            <span className="text-dark-text">{device}</span>
+                            <div className="flex items-center space-x-3">
+                              <span className="text-xs text-dark-textMuted">{percentage}%</span>
+                              <span className="text-lg font-bold text-orange-400">{count}</span>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Time of Day */}
+                {Object.keys(demographicInsights.time_breakdown || {}).length > 0 && (
+                  <div>
+                    <h4 className="text-sm font-medium text-dark-text mb-4 flex items-center space-x-2">
+                      <svg className="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <span>Peak Engagement Times</span>
+                    </h4>
+                    <div className="grid grid-cols-2 gap-3">
+                      {Object.entries(demographicInsights.time_breakdown).map(([time, count]: [string, any]) => (
+                        <div key={time} className="p-3 rounded-lg bg-dark-surfaceHover border border-yellow-500/20 text-center hover:border-yellow-500/50 transition-colors">
+                          <div className="text-2xl font-bold text-yellow-400 mb-1">{count}</div>
+                          <div className="text-xs text-dark-textMuted uppercase tracking-wide">{time}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* AI Recommendations */}
+              {demographicInsights.recommendations && demographicInsights.recommendations.length > 0 && (
+                <div className="p-5 rounded-xl bg-gradient-to-br from-emerald-500/10 to-cyan-500/10 border border-emerald-500/20">
+                  <h4 className="flex items-center space-x-2 text-sm font-medium text-dark-text mb-4">
+                    <svg className="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                    </svg>
+                    <span>AI-Powered Recommendations</span>
+                  </h4>
+                  <ul className="space-y-3">
+                    {demographicInsights.recommendations.map((rec: string, idx: number) => (
+                      <li key={idx} className="flex items-start space-x-3 text-sm text-dark-text">
+                        <span className="text-emerald-400 mt-0.5 flex-shrink-0">→</span>
+                        <span>{rec}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="text-center py-16 text-dark-textMuted">
+              <div className="h-20 w-20 rounded-2xl bg-dark-surfaceHover flex items-center justify-center mb-6 mx-auto">
+                <svg className="w-10 h-10 text-dark-textMuted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+              <p className="text-lg mb-2">No demographic data yet</p>
+              <p className="text-sm max-w-md mx-auto">Start generating and finalizing content to collect interaction data. Demographics will appear as users engage with your persona.</p>
+            </div>
+          )}
+        </>
       )}
     </div>
   )

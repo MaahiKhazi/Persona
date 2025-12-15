@@ -27,6 +27,26 @@ export interface PersonaInsight {
   recommendations: string[]
 }
 
+export interface PersonaDemographicInsight {
+  persona_id: number
+  total_interactions: number
+  regional_breakdown: Record<string, { count: number; positive: number; negative: number }>
+  age_breakdown: Record<string, number>
+  gender_breakdown: Record<string, number>
+  device_breakdown: Record<string, number>
+  time_breakdown: Record<string, number>
+  state_breakdown?: Record<string, number>
+  city_breakdown?: Record<string, number>
+  top_region?: string
+  top_age_group?: string
+  top_device?: string
+  top_time?: string
+  top_state?: string
+  top_city?: string
+  recommendations: string[]
+  error?: string
+}
+
 export interface GeneratedContent {
   id: number
   persona_id: number

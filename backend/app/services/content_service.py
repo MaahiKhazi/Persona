@@ -38,21 +38,45 @@ class ContentService:
         persona = await PersonaService.get_persona(db, request.persona_id)
         if not persona:
             raise ValueError(f"Persona {request.persona_id} not found")
-        
+
         # Get persona insights
         insights = await PersonaService.get_persona_insights(db, request.persona_id)
-        
+
+        # Get demographic insights for regional optimization
+        from app.services.persona_demographic_insights import PersonaDemographicInsights
+        demographic_insights = await PersonaDemographicInsights.get_persona_regional_insights(request.persona_id)
+
         # Build persona context
         persona_context = {
             "likes": insights.likes,
             "dislikes": insights.dislikes,
             "tone": insights.preferred_tone,
-            "format": insights.preferred_format
+            "format": insights.preferred_format,
+            # Add demographic context
+            "top_region": demographic_insights.get("top_region"),
+            "top_age_group": demographic_insights.get("top_age_group"),
+            "top_device": demographic_insights.get("top_device"),
+            "top_time": demographic_insights.get("top_time")
         }
 
         # Get persona name/brand identity
         brand_name = persona.external_user_id
         topic = request.topic or 'latest products and offers'
+
+        # Build regional optimization context
+        regional_context = ""
+        if demographic_insights.get("top_region") and demographic_insights.get("total_interactions", 0) > 5:
+            region = demographic_insights["top_region"]
+            age = demographic_insights.get("top_age_group", "general audience")
+            device = demographic_insights.get("top_device", "all devices")
+
+            regional_context = f"""
+REGIONAL OPTIMIZATION:
+This persona shows highest engagement in {region} region, primarily among {age} users viewing on {device} devices.
+- Tailor language and references to resonate with {region} India audience
+- Optimize content layout for {device.lower()} viewing
+- Consider {region} cultural preferences and local trends
+"""
 
         # Content type specific formatting instructions
         content_formats = {
@@ -72,7 +96,7 @@ EXAMPLE STYLE:
 Topic: {topic}
 Brand: {brand_name}
 Tone: {insights.preferred_tone}
-
+{regional_context}
 Generate the social media post now:
 """,
             "email": f"""
@@ -104,7 +128,7 @@ STRUCTURE:
 Topic: {topic}
 Brand: {brand_name}
 Tone: {insights.preferred_tone}
-
+{regional_context}
 Generate the email now:
 """,
             "blog": f"""
@@ -135,7 +159,7 @@ STRUCTURE:
 Topic: {topic}
 Brand: {brand_name}
 Tone: {insights.preferred_tone}
-
+{regional_context}
 Generate the blog article now:
 """,
             "ad": f"""
@@ -165,7 +189,7 @@ STRUCTURE:
 Topic: {topic}
 Brand: {brand_name}
 Tone: {insights.preferred_tone}
-
+{regional_context}
 Generate the advertisement now:
 """
         }

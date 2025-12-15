@@ -62,6 +62,16 @@ class InteractionCreate(BaseModel):
     content_topic: Optional[str] = None
     channel: Optional[str] = None
     sentiment: str = "neutral"
+    # Demographic metadata
+    region: Optional[str] = None           # North, South, East, West, Central
+    state: Optional[str] = None
+    city: Optional[str] = None
+    age_group: Optional[str] = None        # 18-24, 25-34, 35-44, 45+
+    gender: Optional[str] = None           # Male, Female, Other
+    device_type: Optional[str] = None      # Mobile, Desktop, Tablet
+    purchase_tier: Optional[str] = None    # New, Regular, Premium
+    time_of_day: Optional[str] = None      # Morning, Afternoon, Evening, Night
+    day_of_week: Optional[str] = None      # Monday-Sunday
     metadata: Optional[Dict] = {}
 
 
@@ -90,4 +100,19 @@ class PersonaInsight(BaseModel):
     preferred_channels: List[str] = []
     optimal_timing: Optional[str] = None
     recommendations: List[str] = []
+
+
+class PersonaDemographicInsight(BaseModel):
+    """Demographic insights for a persona"""
+    persona_id: int
+    total_interactions: int
+    regional_breakdown: Dict[str, Dict]
+    age_breakdown: Dict[str, int]
+    gender_breakdown: Dict[str, int]
+    device_breakdown: Dict[str, int]
+    time_breakdown: Dict[str, int]
+    top_region: Optional[str]
+    top_age_group: Optional[str]
+    top_device: Optional[str]
+    recommendations: List[str]
 

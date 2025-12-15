@@ -1,4 +1,5 @@
 import axios from 'axios'
+import type { PersonaDemographicInsight } from '@/types'
 
 // Get API URL - handle Docker internal hostnames for browser access
 const getApiUrl = () => {
@@ -319,6 +320,46 @@ export const api = {
         }
       }
       throw error
+    }
+  },
+
+  async addInteraction(data: {
+    persona_id: number
+    interaction_type: string
+    content_id?: string
+    content_topic?: string
+    channel?: string
+    sentiment?: string
+    region?: string
+    state?: string
+    city?: string
+    age_group?: string
+    gender?: string
+    device_type?: string
+    purchase_tier?: string
+    time_of_day?: string
+    day_of_week?: string
+  }): Promise<any> {
+    const response = await apiClient.post(`/personas/${data.persona_id}/interactions`, data)
+    return response.data
+  },
+
+  async getPersonaDemographicInsights(personaId: number): Promise<PersonaDemographicInsight> {
+    try {
+      const response = await apiClient.get(`/personas/${personaId}/demographic-insights`)
+      return response.data
+    } catch (error: any) {
+      // Return empty insights if not found
+      return {
+        persona_id: personaId,
+        total_interactions: 0,
+        regional_breakdown: {},
+        age_breakdown: {},
+        gender_breakdown: {},
+        device_breakdown: {},
+        time_breakdown: {},
+        recommendations: ['Start collecting interaction data']
+      }
     }
   },
 
